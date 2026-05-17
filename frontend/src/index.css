@@ -215,3 +215,74 @@ ul,
 ol {
   padding-left: 22px;
 }
+
+.scope-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 6px;
+  flex-wrap: wrap;
+}
+
+.scope-row label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.scope-row select {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  min-width: 240px;
+}
+
+.doc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  gap: 12px;
+}
+
+.doc-header h3 {
+  margin: 0;
+}
+
+.doc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.doc-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+button.danger {
+  background: linear-gradient(135deg, #ff6b6b, #e23e3e);
+}
+
+button.danger-outline {
+  background: transparent;
+  color: var(--error);
+  border: 1px solid var(--error);
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+button.danger-outline:hover:not(:disabled) {
+  background: rgba(255, 107, 107, 0.1);
+}

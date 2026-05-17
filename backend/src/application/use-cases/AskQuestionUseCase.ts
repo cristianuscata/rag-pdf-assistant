@@ -6,6 +6,7 @@ import { ILLMService, LLMMessage } from '../../domain/services/ILLMService';
 export interface AskQuestionInput {
   question: string;
   topK?: number;
+  documentId?: string;
 }
 
 const SYSTEM_PROMPT = `Eres un asistente experto que responde preguntas usando exclusivamente el CONTEXTO proporcionado.
@@ -32,7 +33,13 @@ export class AskQuestionUseCase {
 
     const topK = input.topK ?? this.defaultTopK;
     const queryEmbedding = await this.embeddingService.embedQuery(question);
-    const results = await this.vectorRepository.search(queryEmbedding, topK);
+
+    const filter =
+      input.documentId && input.documentId.trim() !== ''
+        ? { documentId: input.documentId.trim() }
+        : undefined;
+
+    const results = await this.vectorRepository.search(queryEmbedding, topK, filter);
 
     const sources: AnswerSource[] = results.map((r) => ({
       documentId: String(r.metadata.documentId ?? ''),

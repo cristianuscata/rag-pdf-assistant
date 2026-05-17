@@ -45,13 +45,32 @@ export async function uploadPdf(file: File): Promise<UploadResponse> {
   return (await res.json()) as UploadResponse;
 }
 
-export async function askQuestion(question: string): Promise<ChatResponse> {
+export async function askQuestion(
+  question: string,
+  documentId?: string
+): Promise<ChatResponse> {
+  const body: Record<string, unknown> = { question };
+  if (documentId) body.documentId = documentId;
+
   const res = await fetch(`${API_URL}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify(body),
   });
 
   if (!res.ok) throw new Error(await parseError(res));
   return (await res.json()) as ChatResponse;
+}
+
+export async function clearAllDocuments(): Promise<{ cleared: boolean }> {
+  const res = await fetch(`${API_URL}/api/documents`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(await parseError(res));
+  return (await res.json()) as { cleared: boolean };
+}
+
+export async function deleteDocument(documentId: string): Promise<void> {
+  const res = await fetch(`${API_URL}/api/documents/${encodeURIComponent(documentId)}`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) throw new Error(await parseError(res));
 }

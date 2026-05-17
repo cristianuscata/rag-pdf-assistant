@@ -1,15 +1,23 @@
 import { FormEvent, useState } from 'react';
-import { askQuestion, ChatResponse, ChatSource } from '../services/api';
+import { askQuestion, ChatResponse, ChatSource, UploadResponse } from '../services/api';
 
 interface ChatTurn {
   id: string;
   question: string;
   answer: string;
   sources: ChatSource[];
+  scope: string;
 }
 
-export function Chat() {
+interface Props {
+  documents: UploadResponse[];
+}
+
+const ALL_DOCS = '__all__';
+
+export function Chat({ documents }: Props) {
   const [input, setInput] = useState('');
+  const [scope, setScope] = useState<string>(ALL_DOCS);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,12 +30,18 @@ export function Chat() {
     setIsLoading(true);
     setError(null);
     try {
-      const result: ChatResponse = await askQuestion(question);
+      const documentId = scope === ALL_DOCS ? undefined : scope;
+      const result: ChatResponse = await askQuestion(question, documentId);
+      const scopeLabel =
+        scope === ALL_DOCS
+          ? 'todos los documentos'
+          : documents.find((d) => d.documentId === scope)?.filename ?? scope;
       const turn: ChatTurn = {
         id: `${Date.now()}`,
         question: result.question,
         answer: result.answer,
         sources: result.sources,
+        scope: scopeLabel,
       };
       setTurns((prev) => [...prev, turn]);
       setInput('');
@@ -40,11 +54,28 @@ export function Chat() {
 
   return (
     <section className="card">
-      <h2>2. Habla con el asistente</h2>
+      <h2>3. Habla con el asistente</h2>
       <p className="muted">
-        Las respuestas se generan con Mistral usando como contexto los fragmentos más
-        relevantes recuperados de Pinecone.
+        Las respuestas se generan con Mistral usando los fragmentos más relevantes
+        recuperados de Pinecone.
       </p>
+
+      <div className="scope-row">
+        <label htmlFor="scope">Preguntar sobre:</label>
+        <select
+          id="scope"
+          value={scope}
+          onChange={(e) => setScope(e.target.value)}
+          disabled={isLoading}
+        >
+          <option value={ALL_DOCS}>Todos los documentos</option>
+          {documents.map((d) => (
+            <option key={d.documentId} value={d.documentId}>
+              {d.filename}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <div className="chat-log">
         {turns.length === 0 && !isLoading && (
@@ -53,7 +84,7 @@ export function Chat() {
         {turns.map((turn) => (
           <div key={turn.id} className="turn">
             <div className="bubble user">
-              <span className="role">Tú</span>
+              <span className="role">Tú · sobre {turn.scope}</span>
               <p>{turn.question}</p>
             </div>
             <div className="bubble assistant">

@@ -1,6 +1,7 @@
 import { Pinecone, Index } from '@pinecone-database/pinecone';
 import {
   IVectorRepository,
+  VectorSearchFilter,
   VectorSearchResult,
 } from '../../domain/repositories/IVectorRepository';
 import { Chunk, ChunkMetadata } from '../../domain/entities/Chunk';
@@ -71,12 +72,23 @@ export class PineconeVectorRepository implements IVectorRepository {
     }
   }
 
-  async search(queryEmbedding: number[], topK: number): Promise<VectorSearchResult[]> {
+  async search(
+    queryEmbedding: number[],
+    topK: number,
+    filter?: VectorSearchFilter
+  ): Promise<VectorSearchResult[]> {
     const index = this.getIndex();
+
+    const pineconeFilter =
+      filter?.documentId !== undefined && filter.documentId !== ''
+        ? { documentId: { $eq: filter.documentId } }
+        : undefined;
+
     const response = await index.query({
       vector: queryEmbedding,
       topK,
       includeMetadata: true,
+      ...(pineconeFilter ? { filter: pineconeFilter } : {}),
     });
 
     return (response.matches ?? []).map((match) => ({
@@ -88,6 +100,17 @@ export class PineconeVectorRepository implements IVectorRepository {
 
   async deleteByDocumentId(documentId: string): Promise<void> {
     const index = this.getIndex();
-    await index.deleteMany({ documentId });
+    await index.deleteMany({ documentId: { $eq: documentId } });
+  }
+
+  async deleteAll(): Promise<void> {
+    // Serverless indexes don't support deleteAll on the root namespace directly
+    // in all SDK versions; using the default namespace works reliably.
+    const index = this.getIndex();
+    try {
+      await index.namespace('').deleteAll();
+    } catch {
+      await index.deleteAll();
+    }
   }
 }

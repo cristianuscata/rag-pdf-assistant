@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PDFUploader } from './components/PDFUploader';
 import { Chat } from './components/Chat';
+import { DocumentList } from './components/DocumentList';
 import { UploadResponse } from './services/api';
 
 export default function App() {
@@ -18,20 +19,15 @@ export default function App() {
       <main className="main">
         <PDFUploader onUploaded={(info) => setUploads((prev) => [...prev, info])} />
 
-        {uploads.length > 0 && (
-          <section className="card">
-            <h3>Documentos indexados</h3>
-            <ul>
-              {uploads.map((u) => (
-                <li key={u.documentId}>
-                  <code>{u.filename}</code> — {u.chunkCount} fragmentos
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <DocumentList
+          documents={uploads}
+          onCleared={() => setUploads([])}
+          onDeleted={(id) =>
+            setUploads((prev) => prev.filter((d) => d.documentId !== id))
+          }
+        />
 
-        <Chat />
+        <Chat documents={uploads} />
       </main>
 
       <footer className="footer">

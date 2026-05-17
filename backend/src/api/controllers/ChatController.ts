@@ -6,9 +6,10 @@ export class ChatController {
 
   ask = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { question, topK } = (req.body ?? {}) as {
+      const { question, topK, documentId } = (req.body ?? {}) as {
         question?: unknown;
         topK?: unknown;
+        documentId?: unknown;
       };
 
       if (typeof question !== 'string' || question.trim().length === 0) {
@@ -21,9 +22,15 @@ export class ChatController {
           ? Math.floor(topK)
           : undefined;
 
+      const documentIdValue =
+        typeof documentId === 'string' && documentId.trim() !== ''
+          ? documentId.trim()
+          : undefined;
+
       const answer = await this.askQuestionUseCase.execute({
         question,
         topK: topKValue,
+        documentId: documentIdValue,
       });
 
       res.json({

@@ -12,7 +12,11 @@ export function buildRouter(container: AppContainer): Router {
     limits: { fileSize: 25 * 1024 * 1024 }, // 25 MB
   });
 
-  const documentController = new DocumentController(container.ingestDocumentUseCase);
+  const documentController = new DocumentController(
+    container.ingestDocumentUseCase,
+    container.clearAllDocumentsUseCase,
+    container.deleteDocumentUseCase
+  );
   const chatController = new ChatController(container.askQuestionUseCase);
 
   router.get('/health', (_req, res) => {
@@ -20,6 +24,9 @@ export function buildRouter(container: AppContainer): Router {
   });
 
   router.post('/documents', upload.single('file'), documentController.upload);
+  router.delete('/documents', documentController.clearAll);
+  router.delete('/documents/:id', documentController.deleteOne);
+
   router.post('/chat', chatController.ask);
 
   return router;

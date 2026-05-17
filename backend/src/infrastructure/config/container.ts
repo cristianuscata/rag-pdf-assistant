@@ -5,10 +5,14 @@ import { MistralLLMService } from '../mistral/MistralLLMService';
 import { PDFProcessor } from '../pdf/PDFProcessor';
 import { IngestDocumentUseCase } from '../../application/use-cases/IngestDocumentUseCase';
 import { AskQuestionUseCase } from '../../application/use-cases/AskQuestionUseCase';
+import { ClearAllDocumentsUseCase } from '../../application/use-cases/ClearAllDocumentsUseCase';
+import { DeleteDocumentUseCase } from '../../application/use-cases/DeleteDocumentUseCase';
 
 export interface AppContainer {
   ingestDocumentUseCase: IngestDocumentUseCase;
   askQuestionUseCase: AskQuestionUseCase;
+  clearAllDocumentsUseCase: ClearAllDocumentsUseCase;
+  deleteDocumentUseCase: DeleteDocumentUseCase;
 }
 
 export function buildContainer(): AppContainer {
@@ -47,5 +51,13 @@ export function buildContainer(): AppContainer {
     env.retrieval.topK
   );
 
-  return { ingestDocumentUseCase, askQuestionUseCase };
+  const clearAllDocumentsUseCase = new ClearAllDocumentsUseCase(vectorRepository);
+  const deleteDocumentUseCase = new DeleteDocumentUseCase(vectorRepository);
+
+  return {
+    ingestDocumentUseCase,
+    askQuestionUseCase,
+    clearAllDocumentsUseCase,
+    deleteDocumentUseCase,
+  };
 }
